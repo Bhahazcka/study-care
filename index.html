@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="pink">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STUDY CARE ✨ My Academic Universe</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE BIENVENIDA / REGISTRO LOCAL -->
+  <div id="welcome-screen" class="welcome-overlay hidden">
+    <div class="welcome-card sparkle-box">
+      <div class="welcome-badge">🌸 Bienvenida a tu Universo</div>
+      <h1>STUDY CARE</h1>
+      <p class="subtitle">Tu rutina de Skincare para sobrevivir al cole sin estrés ✨</p>
+      
+      <form id="onboarding-form">
+        <div class="form-group">
+          <label>¿Cómo te llamas?</label>
+          <input type="text" id="input-name" placeholder="Ej. Camila" required maxlength="25" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tu Curso</label>
+            <input type="text" id="input-grade" placeholder="Ej. 4to Secundaria" required maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label>Turno</label>
+            <select id="input-shift">
+              <option value="tarde" selected>🌤️ Tarde</option>
+              <option value="manana">☀️ Mañana</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hora llegada a casa</label>
+            <input type="time" id="input-home-time" value="19:10" required />
+          </div>
+          <div class="form-group">
+            <label>Hora Beauty Sleep 🌙</label>
+            <input type="time" id="input-sleep-time" value="23:30" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Elige tu Avatar Kawaii</label>
+          <div class="avatar-selector" id="avatar-selector">
+            <button type="button" class="avatar-btn selected" data-avatar="🐰">🐰</button>
+            <button type="button" class="avatar-btn" data-avatar="🐱">🐱</button>
+            <button type="button" class="avatar-btn" data-avatar="🧸">🧸</button>
+            <button type="button" class="avatar-btn" data-avatar="🦋">🦋</button>
+            <button type="button" class="avatar-btn" data-avatar="🦄">🦄</button>
+            <button type="button" class="avatar-btn" data-avatar="🍓">🍓</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Elige tu Estilo Pastel</label>
+          <div class="theme-selector-onboarding">
+            <button type="button" class="theme-dot pink active" data-set-theme="pink" title="Rosa Pastel"></button>
+            <button type="button" class="theme-dot lilac" data-set-theme="lilac" title="Lila Dreamy"></button>
+            <button type="button" class="theme-dot sky" data-set-theme="sky" title="Celeste Cielo"></button>
+            <button type="button" class="theme-dot mint" data-set-theme="mint" title="Menta Fresca"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-glow">✨ Crear Mi Agenda STUDY CARE</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-container" class="app-wrapper hidden">
+    <!-- HEADER SUPERIOR -->
+    <header class="top-header">
+      <div class="user-info">
+        <div class="user-avatar" id="header-avatar">🐰</div>
+        <div>
+          <h2 id="header-greeting">¡Hola, Estudiante! ✨</h2>
+          <span class="user-meta" id="header-meta">Secundaria • Turno Tarde</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="points-pill" title="Tus Puntos Study Care">
+          <span>⭐</span> <strong id="total-points">0</strong> pts
+        </div>
+        <button id="sound-toggle" class="icon-btn" title="Activar/Desactivar sonidos">🔊</button>
+        <button id="settings-btn" class="icon-btn" title="Personalizar mi universo">🎨</button>
+      </div>
+    </header>
+
+    <!-- BANNER MOTIVACIONAL / MASCOTA -->
+    <section class="mascot-banner">
+      <div class="mascot-bubble" id="mascot-message">
+        🌸 <strong>Regla de oro:</strong> Si un profe anuncia tarea hoy, se anota hoy mismo. ¡Tú puedes!
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="rutina">🧴 Rutina Hoy</button>
+      <button class="tab-btn" data-tab="tareas">📝 Tareas</button>
+      <button class="tab-btn" data-tab="proyectos">🎨 Proyectos</button>
+      <button class="tab-btn" data-tab="examenes">📚 Exámenes</button>
+      <button class="tab-btn" data-tab="horario">⏰ Horario</button>
+      <button class="tab-btn" data-tab="habitos">🏆 Hábitos</button>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+      
+      <!-- PESTAÑA 1: RUTINA SKINCARE DE PRODUCTIVIDAD -->
+      <section id="tab-rutina" class="tab-panel active">
+        <div class="section-header">
+          <h3>Tu Skincare de Productividad Diario</h3>
+          <span class="date-badge" id="today-date-label">Hoy</span>
+        </div>
+
+        <div class="skincare-steps">
+          <div class="step-card" data-step="1">
+            <div class="step-header">
+              <span class="step-icon">🫧</span>
+              <div>
+                <h4>1. LIMPIEZA: Vacía tu mente (5 min)</h4>
+                <p>Anota todo lo que dejaron hoy en el cole. Cero tareas en la memoria.</p>
+              </div>
+              <input type="checkbox" class="step-check" data-step-id="clean" />
+            </div>
+          </div>
+
+          <div class="step-card" data-step="2">
+            <div class="step-header">
+              <span class="step-icon">💧</span>
+              <div>
+                <h4>2. HIDRATACIÓN: Ordena prioridades (5 min)</h4>
+                <p>Clasifica en 🔴 Urgente (mañana), 🟠 Próximo (2-3 días) y 🟢 Anticipado.</p>
+              </div>
+              <input type="checkbox" class="step-check" data-step-id="hydrate" />
+            </div>
+          </div>
+
+          <div class="step-card highlight-card" data-step="3">
+            <div class="step-header">
+              <span class="step-icon">🌷</span>
+              <div>
+                <h4>3. SERUM: Trabaja un poquito cada día</h4>
+                <p>Bloques de 25 min sin celular + 5 min de descanso. ¡Sin apuros!</p>
+              </div>
+              <input type="checkbox" class="step-check" data-step-id="serum" />
+            </div>
+            
+            <div class="pomodoro-box">
+              <div class="timer-display" id="timer-display">25:00</div>
+              <div class="timer-controls">
+                <button type="button" id="timer-start" class="btn-small">▶️ Iniciar 25m</button>
+                <button type="button" id="timer-break" class="btn-small btn-soft">☕ Descanso 5m</button>
+                <button type="button" id="timer-reset" class="btn-small btn-outline">🔄</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" data-step="4">
+            <div class="step-header">
+              <span class="step-icon">☀️</span>
+              <div>
+                <h4>4. PROTECTOR SOLAR: Prepárate para mañana (15 min)</h4>
+                <p>Revisa qué entregas mañana, materiales y deja lista tu mochila.</p>
+              </div>
+              <input type="checkbox" class="step-check" data-step-id="sunscreen" />
+            </div>
+          </div>
+
+          <div class="step-card" data-step="5">
+            <div class="step-header">
+              <span class="step-icon">💖</span>
+              <div>
+                <h4>5. BEAUTY SLEEP: Recupera tu energía</h4>
+                <p>Desconecta antes de tu hora límite (<span id="sleep-goal-label">23:30</span>). Dormir es estudiar.</p>
+              </div>
+              <input type="checkbox" class="step-check" data-step-id="sleep" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: TAREAS -->
+      <section id="tab-tareas" class="tab-panel">
+        <div class="section-header">
+          <h3>Mis Tareas Escolares</h3>
+          <button id="open-task-modal" class="btn-primary btn-sm">+ Nueva Tarea</button>
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-btn active" data-filter="all">Todas</button>
+          <button class="filter-btn" data-filter="urgente">🔴 Urgente</button>
+          <button class="filter-btn" data-filter="proximo">🟠 Próximo</button>
+          <button class="filter-btn" data-filter="anticipado">🟢 Anticipado</button>
+        </div>
+
+        <div id="tasks-list" class="cards-list"></div>
+      </section>
+
+      <!-- PESTAÑA 3: PROYECTOS GRANDES -->
+      <section id="tab-proyectos" class="tab-panel">
+        <div class="section-header">
+          <h3>Maquetas, Exposiciones e Investigaciones</h3>
+          <button id="open-project-modal" class="btn-primary btn-sm">+ Nuevo Proyecto</button>
+        </div>
+        <p class="helper-text">💡 Nunca anotes "hacer maqueta". Divídela en etapas pequeñas para avanzar sin trasnocharte.</p>
+        <div id="projects-list" class="cards-list"></div>
+      </section>
+      <!-- PESTAÑA 4: PLANIFICADOR DE EXÁMENES -->
+      <section id="tab-examenes" class="tab-panel">
+        <div class="section-header">
+          <h3>Calendario de Exámenes</h3>
+          <button id="open-exam-modal" class="btn-primary btn-sm">+ Nuevo Examen</button>
+        </div>
+        <p class="helper-text">🧠 Sistema anti-pánico: estudia por etapas días antes, nunca todo la noche anterior.</p>
+        <div id="exams-list" class="cards-list"></div>
+      </section>
+
+      <!-- PESTAÑA 5: HORARIO INTELIGENTE -->
+      <section id="tab-horario" class="tab-panel">
+        <div class="section-header">
+          <h3>Mi Horario Inteligente</h3>
+          <span class="badge-soft" id="schedule-shift-badge">Turno Tarde</span>
+        </div>
+
+        <div class="schedule-card">
+          <h4>⏰ Rutina Base de Lunes a Viernes</h4>
+          <div id="daily-timeline" class="timeline-list"></div>
+        </div>
+
+        <div class="schedule-card">
+          <h4>📅 Rotación Semanal de Materias Fuertes</h4>
+          <p class="small-note">No estudies todas las materias difíciles el mismo día:</p>
+          <ul class="rotation-list">
+            <li><strong>Lunes:</strong> Matemáticas + Lenguaje</li>
+            <li><strong>Martes:</strong> Física + Química</li>
+            <li><strong>Miércoles:</strong> Filosofía + Lenguaje</li>
+            <li><strong>Jueves:</strong> Matemáticas + Física</li>
+            <li><strong>Viernes:</strong> Química + Filosofía</li>
+            <li><strong>Sábado:</strong> Proyectos, maquetas e investigaciones</li>
+            <li><strong>Domingo:</strong> Reset semanal, mochila y descanso 🌸</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 6: HÁBITOS Y RECOMPENSAS -->
+      <section id="tab-habitos" class="tab-panel">
+        <div class="section-header">
+          <h3>Weekly Habit Tracker & Premios</h3>
+          <button id="reset-habits-btn" class="btn-soft btn-sm">Reiniciar Semana</button>
+        </div>
+
+        <div class="habit-card">
+          <h4>💖 Mis Hábitos de la Semana</h4>
+          <div class="table-responsive">
+            <table class="habit-table">
+              <thead>
+                <tr>
+                  <th>Hábito Study Care</th>
+                  <th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th>
+                </tr>
+              </thead>
+              <tbody id="habit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rewards-card">
+          <h4>🏆 Mis Recompensas Semanales</h4>
+          <p class="small-note">Acumula puntos completando tareas, bloques y hábitos:</p>
+          <div class="rewards-grid" id="rewards-grid">
+            <div class="reward-item" data-req="10">
+              <span class="pts-tag">10 pts</span>
+              <strong>🎬 Tarde de película</strong>
+              <small class="status-label">Bloqueado</small>
+            </div>
+            <div class="reward-item" data-req="15">
+              <span class="pts-tag">15 pts</span>
+              <strong>🧖‍♀️ Tiempo especial para mí</strong>
+              <small class="status-label">Bloqueado</small>
+            </div>
+            <div class="reward-item" data-req="20">
+              <span class="pts-tag">20 pts</span>
+              <strong>🍓 Salida o actividad favorita</strong>
+              <small class="status-label">Bloqueado</small>
+            </div>
+            <div class="reward-item" data-req="25">
+              <span class="pts-tag">25 pts</span>
+              <strong>👑 Premio Especial de la Semana</strong>
+              <small class="status-label">Bloqueado</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER OBLIGATORIO TECHREP SRL -->
+    <footer class="app-footer">
+      <p>Copyright 2027. By TechRep SRL. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: NUEVA TAREA -->
+  <div id="modal-task" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>📝 Registrar Nueva Tarea</h4>
+        <button class="close-modal" data-close="modal-task">✕</button>
+      </div>
+      <form id="form-task">
+        <div class="form-group">
+          <label>Materia</label>
+          <select id="task-subject" required>
+            <option value="Matemáticas">📐 Matemáticas</option>
+            <option value="Lenguaje">📖 Lenguaje</option>
+            <option value="Filosofía">💭 Filosofía</option>
+            <option value="Biología">🧬 Biología</option>
+            <option value="Química">🧪 Química</option>
+            <option value="Física">⚡ Física</option>
+            <option value="Historia">🏛️ Historia</option>
+            <option value="Inglés">🌎 Inglés</option>
+            <option value="Otra">✨ Otra materia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>¿Qué hay que hacer?</label>
+          <input type="text" id="task-title" placeholder="Ej. Resolver guía de ejercicios" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fecha de entrega</label>
+            <input type="date" id="task-date" required />
+          </div>
+          <div class="form-group">
+            <label>Prioridad</label>
+            <select id="task-priority">
+              <option value="urgente">🔴 Urgente (mañana)</option>
+              <option value="proximo" selected>🟠 Próximo (2-3 días)</option>
+              <option value="anticipado">🟢 Anticipado (+4 días)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Guardar Tarea (+1 pt)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO PROYECTO GRANDE -->
+  <div id="modal-project" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>🎨 Nuevo Proyecto Grande</h4>
+        <button class="close-modal" data-close="modal-project">✕</button>
+      </div>
+      <form id="form-project">
+        <div class="form-group">
+          <label>Nombre del proyecto</label>
+          <input type="text" id="project-title" placeholder="Ej. Maqueta de Biología / Exposición" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Materia</label>
+            <input type="text" id="project-subject" placeholder="Ej. Biología" required />
+          </div>
+          <div class="form-group">
+            <label>Fecha de entrega</label>
+            <input type="date" id="project-date" required />
+          </div>
+        </div>
+        <p class="small-note">Se dividirá automáticamente en 6 etapas fáciles para que avances poco a poco.</p>
+        <button type="submit" class="btn-primary">Crear Plan por Etapas</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO EXAMEN -->
+  <div id="modal-exam" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>📚 Programar Examen</h4>
+        <button class="close-modal" data-close="modal-exam">✕</button>
+      </div>
+      <form id="form-exam">
+        <div class="form-group">
+          <label>Materia del Examen</label>
+          <input type="text" id="exam-subject" placeholder="Ej. Filosofía" required />
+        </div>
+        <div class="form-group">
+          <label>Temas a estudiar</label>
+          <input type="text" id="exam-topics" placeholder="Ej. Lógica y pensamiento crítico" required />
+        </div>
+        <div class="form-group">
+          <label>Fecha del Examen</label>
+          <input type="date" id="exam-date" required />
+        </div>
+        <button type="submit" class="btn-primary">Activar Plan de Repaso</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONALIZAR TEMA Y AVATAR -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>🎨 Personalizar Mi Universo</h4>
+        <button class="close-modal" data-close="modal-settings">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Cambiar Tema Pastel</label>
+        <div class="theme-selector-onboarding">
+          <button type="button" class="theme-dot pink" data-change-theme="pink" title="Rosa Pastel"></button>
+          <button type="button" class="theme-dot lilac" data-change-theme="lilac" title="Lila Dreamy"></button>
+          <button type="button" class="theme-dot sky" data-change-theme="sky" title="Celeste Cielo"></button>
+          <button type="button" class="theme-dot mint" data-change-theme="mint" title="Menta Fresca"></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cambiar Avatar</label>
+        <div class="avatar-selector" id="settings-avatar-selector">
+          <button type="button" class="avatar-btn" data-change-avatar="🐰">🐰</button>
+          <button type="button" class="avatar-btn" data-change-avatar="🐱">🐱</button>
+          <button type="button" class="avatar-btn" data-change-avatar="🧸">🧸</button>
+          <button type="button" class="avatar-btn" data-change-avatar="🦋">🦋</button>
+          <button type="button" class="avatar-btn" data-change-avatar="🦄">🦄</button>
+          <button type="button" class="avatar-btn" data-change-avatar="🍓">🍓</button>
+        </div>
+      </div>
+      <hr class="divider" />
+      <button type="button" id="reset-all-data" class="btn-danger-soft">🔄 Reiniciar Perfil / Nueva Usuaria</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
