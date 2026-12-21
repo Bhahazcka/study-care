@@ -472,7 +472,7 @@ window.deleteProject = function(id) {
 /* ================= HÁBITOS Y PUNTOS ================= */
 function renderHabits() {
   const tbody = document.getElementById('habit-tbody');
-  const days =;
+      const days = Array.from({ length: 7 }, (_, i) => i);
   tbody.innerHTML = DEFAULT_HABITS.map((habit, hIdx) => {
     const cells = days.map(dIdx => {
       const key = hIdx + '-' + dIdx;
