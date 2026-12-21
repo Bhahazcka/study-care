@@ -346,6 +346,241 @@ function renderTimetable() {
     });
   });
 }
+/* ================= LISTENERS DE LA APP ================= */
+function setupAppListeners() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      playSound('pop');
+    });
+  });
+
+  document.getElementById('sound-toggle').addEventListener('click', (e) => {
+    state.soundEnabled = !state.soundEnabled;
+    e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
+    if (state.soundEnabled) playSound('pop');
+    saveState();
+  });
+
+  document.getElementById('open-task-modal').addEventListener('click', () => openModal('modal-task'));
+  document.getElementById('open-project-modal').addEventListener('click', () => openModal('modal-project'));
+  document.getElementById('settings-btn').addEventListener('click', () => openModal('modal-settings'));
+
+  document.querySelectorAll('.close-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.add('hidden');
+      playSound('pop');
+    });
+  });
+
+  document.getElementById('clear-schedule-btn').addEventListener('click', () => {
+    if (confirm('¿Quieres dejar todo el horario en blanco otra vez?')) {
+      state.timetable = {};
+      saveState();
+      renderTimetable();
+      playSound('pop');
+    }
+  });
+
+  document.getElementById('photo-upload-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 600;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const compressedData = canvas.toDataURL('image/jpeg', 0.72);
+        const today = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+        state.photos.unshift({
+          id: Date.now(),
+          data: compressedData,
+          date: today
+        });
+        addPoints(1);
+        saveState();
+        renderPhotos();
+        playSound('sparkle');
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  document.querySelectorAll('.step-check').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const id = e.target.dataset.stepId;
+      const card = e.target.closest('.step-card');
+      state.routineChecks[id] = e.target.checked;
+      if (e.target.checked) {
+        card.classList.add('completed');
+        addPoints(1);
+        playSound('sparkle');
+      } else {
+        card.classList.remove('completed');
+        addPoints(-1);
+      }
+      saveState();
+    });
+  });
+
+  document.getElementById('timer-start').addEventListener('click', () => {
+    isTimerRunning ? pauseTimer() : startTimer();
+  });
+
+  document.getElementById('timer-break').addEventListener('click', () => {
+    pauseTimer();
+    timerSeconds = 5 * 60;
+    updateTimerDisplay();
+    playSound('pop');
+  });
+
+  document.getElementById('timer-reset').addEventListener('click', () => {
+    pauseTimer();
+    timerSeconds = 25 * 60;
+    updateTimerDisplay();
+    playSound('pop');
+  });
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTaskFilter = btn.dataset.filter;
+      renderTasks();
+      playSound('pop');
+    });
+  });
+
+  document.getElementById('form-task').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.tasks.unshift({
+      id: Date.now(),
+      subject: document.getElementById('task-subject').value.trim(),
+      title: document.getElementById('task-title').value.trim(),
+      date: document.getElementById('task-date').value,
+      priority: document.getElementById('task-priority').value,
+      done: false
+    });
+    addPoints(1);
+    saveState();
+    renderTasks();
+    e.target.reset();
+    document.getElementById('modal-task').classList.add('hidden');
+    playSound('sparkle');
+  });
+
+  document.getElementById('form-project').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.projects.unshift({
+      id: Date.now(),
+      title: document.getElementById('project-title').value.trim(),
+      subject: document.getElementById('project-subject').value.trim(),
+      date: document.getElementById('project-date').value,
+      completedStages: []
+    });
+    addPoints(2);
+    saveState();
+    renderProjects();
+    e.target.reset();
+    document.getElementById('modal-project').classList.add('hidden');
+    playSound('sparkle');
+  });
+
+  document.getElementById('reset-habits-btn').addEventListener('click', () => {
+    state.habits = {};
+    saveState();
+    renderHabits();
+    playSound('pop');
+  });
+
+  document.querySelectorAll('[data-change-theme]').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const theme = dot.dataset.changeTheme;
+      state.profile.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      saveState();
+      playSound('pop');
+    });
+  });
+
+  const chibiSelects = new Array('set-chibi-face', 'set-chibi-acc', 'set-chibi-outfit');
+  chibiSelects.forEach(selId => {
+    document.getElementById(selId).addEventListener('change', () => {
+      state.profile.chibiFace = document.getElementById('set-chibi-face').value;
+      state.profile.chibiAcc = document.getElementById('set-chibi-acc').value;
+      state.profile.chibiOutfit = document.getElementById('set-chibi-outfit').value;
+      updateChibiVisuals();
+      saveState();
+      playSound('sparkle');
+    });
+  });
+
+  document.getElementById('reset-all-data').addEventListener('click', () => {
+    if (confirm('¿Segura que quieres reiniciar tu perfil para crear uno nuevo?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+  playSound('pop');
+}
+
+function startTimer() {
+  isTimerRunning = true;
+  document.getElementById('timer-start').textContent = '⏸️ Pausar';
+  playSound('pop');
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerDisplay();
+    } else {
+      pauseTimer();
+      addPoints(2);
+      saveState();
+      playSound('bell');
+      alert('🎉 ¡Bloque terminado! Ganaste +2 puntos Study Care.');
+      timerSeconds = 25 * 60;
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  isTimerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('timer-start').textContent = '▶️ 25m';
+}
+
+function updateTimerDisplay() {
+  const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const secs = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = mins + ':' + secs;
+}
+
+function restoreRoutineChecks() {
+  document.querySelectorAll('.step-check').forEach(chk => {
+    const id = chk.dataset.stepId;
+    const isChecked = !!state.routineChecks[id];
+    chk.checked = isChecked;
+    chk.closest('.step-card').classList.toggle('completed', isChecked);
+  });
+}
 /* ================= GALERÍA DE FOTOS ================= */
 function renderPhotos() {
   const grid = document.getElementById('photos-gallery');
