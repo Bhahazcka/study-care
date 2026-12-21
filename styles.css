@@ -1,17 +1,15 @@
 /* =========================================================
-   STUDY CARE - MY ACADEMIC UNIVERSE
-   TechRep SRL (2027) - Responsive Pastel Theme System
+   STUDY CARE - MY ACADEMIC UNIVERSE v2
+   TechRep SRL (2027) - 6 Pastel Themes, Animated Intro & Chibi
    ========================================================= */
 
 :root {
-  /* Tema por defecto: Rosa Pastel */
+  /* 1. Rosa Pastel (Default) */
   --bg-main: #fff5f8;
   --bg-card: #ffffff;
   --bg-soft: #ffe8f0;
   --primary: #ff6b9d;
   --primary-hover: #f25287;
-  --secondary: #ffb3c6;
-  --accent: #a855f7;
   --text-main: #3d2c35;
   --text-muted: #7d6672;
   --border-color: #ffd6e5;
@@ -21,49 +19,69 @@
   --radius-sm: 10px;
 }
 
-/* Tema Lila Dreamy */
+/* 2. Lila Dreamy */
 [data-theme="lilac"] {
   --bg-main: #f7f4ff;
   --bg-card: #ffffff;
   --bg-soft: #ede7ff;
   --primary: #9b6dff;
   --primary-hover: #834ef7;
-  --secondary: #cbb2fe;
-  --accent: #ff6b9d;
   --text-main: #2f2640;
   --text-muted: #6c5f85;
   --border-color: #e0d4ff;
   --shadow: 0 8px 24px rgba(155, 109, 255, 0.14);
 }
 
-/* Tema Celeste Cielo */
+/* 3. Celeste Cielo */
 [data-theme="sky"] {
   --bg-main: #f0f9ff;
   --bg-card: #ffffff;
   --bg-soft: #e0f2fe;
   --primary: #38bdf8;
   --primary-hover: #0ea5e9;
-  --secondary: #bae6fd;
-  --accent: #818cf8;
   --text-main: #1e3a4c;
   --text-muted: #52748a;
   --border-color: #bae6fd;
   --shadow: 0 8px 24px rgba(56, 189, 248, 0.14);
 }
 
-/* Tema Menta Fresca */
+/* 4. Menta Fresca */
 [data-theme="mint"] {
   --bg-main: #f2fbf7;
   --bg-card: #ffffff;
   --bg-soft: #dcfce7;
   --primary: #34d399;
   --primary-hover: #10b981;
-  --secondary: #a7f3d0;
-  --accent: #f472b6;
   --text-main: #1d3b31;
   --text-muted: #4f7367;
   --border-color: #bbf7d0;
   --shadow: 0 8px 24px rgba(52, 211, 153, 0.14);
+}
+
+/* 5. Durazno Suave */
+[data-theme="peach"] {
+  --bg-main: #fff7f2;
+  --bg-card: #ffffff;
+  --bg-soft: #ffedd5;
+  --primary: #fb923c;
+  --primary-hover: #f97316;
+  --text-main: #432818;
+  --text-muted: #7f5539;
+  --border-color: #fed7aa;
+  --shadow: 0 8px 24px rgba(251, 146, 60, 0.14);
+}
+
+/* 6. Vainilla Crema */
+[data-theme="lemon"] {
+  --bg-main: #fefce8;
+  --bg-card: #ffffff;
+  --bg-soft: #fef08a;
+  --primary: #eab308;
+  --primary-hover: #ca8a04;
+  --text-main: #422006;
+  --text-muted: #713f12;
+  --border-color: #fde047;
+  --shadow: 0 8px 24px rgba(234, 179, 8, 0.14);
 }
 
 * {
@@ -92,7 +110,158 @@ h1, h2, h3, h4 {
   display: none !important;
 }
 
-/* ================= WELCOME / ONBOARDING ================= */
+/* ================= INTRO ANIMADA: BIENVENIDO CON LÍNEAS MOVIBLES ================= */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, var(--bg-main), var(--bg-soft));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 3500;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+.intro-splash.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.welcome-svg {
+  width: 94%;
+  max-width: 720px;
+  height: auto;
+  overflow: visible;
+}
+
+.stroke-text {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  fill: transparent;
+  stroke: var(--primary);
+  stroke-width: 3.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 650;
+  stroke-dashoffset: 650;
+  animation: drawLines 2.2s ease forwards, fillGlow 0.8s ease 1.9s forwards;
+}
+
+.wave-letter {
+  display: inline-block;
+  animation: letterFloat 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.11s);
+}
+
+.intro-sub {
+  margin-top: 10px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+  opacity: 0;
+  animation: fadeSub 0.8s ease 1.4s forwards;
+}
+
+@keyframes drawLines {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fillGlow {
+  to { fill: var(--primary); }
+}
+
+@keyframes letterFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+
+@keyframes fadeSub {
+  to { opacity: 1; }
+}
+
+/* ================= AVATAR CHIBI FLOTANTE MOVIBLE ================= */
+.floating-chibi {
+  position: fixed;
+  right: 12px;
+  bottom: 90px;
+  z-index: 2500;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-chibi:active {
+  cursor: grabbing;
+  transform: scale(1.15) rotate(-6deg);
+}
+
+.floating-chibi.bounce-react {
+  animation: chibiJump 0.55s ease;
+}
+
+@keyframes chibiJump {
+  0% { transform: scale(1) translateY(0); }
+  30% { transform: scale(1.25) translateY(-18px) rotate(10deg); }
+  60% { transform: scale(0.95) translateY(0) rotate(-8deg); }
+  100% { transform: scale(1) translateY(0) rotate(0deg); }
+}
+
+.chibi-body {
+  width: 62px;
+  height: 74px;
+  background: var(--bg-card);
+  border: 3px solid var(--primary);
+  border-radius: 32px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 4px;
+}
+
+.chibi-acc {
+  font-size: 1.05rem;
+  line-height: 1;
+  margin-bottom: -4px;
+  z-index: 2;
+}
+
+.chibi-face {
+  font-size: 1.65rem;
+  line-height: 1.05;
+}
+
+.chibi-outfit {
+  font-size: 1.15rem;
+  line-height: 1;
+  margin-top: -3px;
+}
+
+.chibi-speech {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  animation: popIn 0.25s ease;
+}
+
+/* ================= WELCOME, FORMULARIOS & 6 TONOS PASTEL ================= */
 .welcome-overlay {
   position: fixed;
   inset: 0;
@@ -109,16 +278,15 @@ h1, h2, h3, h4 {
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 28px 24px;
+  padding: 26px 22px;
   width: 100%;
   max-width: 460px;
   box-shadow: var(--shadow);
   text-align: center;
-  animation: popIn 0.4s ease;
 }
 
 @keyframes popIn {
-  0% { transform: scale(0.92); opacity: 0; }
+  0% { transform: scale(0.9); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
 
@@ -130,95 +298,73 @@ h1, h2, h3, h4 {
   font-size: 0.85rem;
   padding: 6px 14px;
   border-radius: 99px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .welcome-card h1 {
-  font-size: 2rem;
+  font-size: 1.95rem;
   color: var(--primary);
-  letter-spacing: 1px;
 }
 
 .subtitle {
   color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-bottom: 20px;
+  font-size: 0.92rem;
+  margin-bottom: 18px;
 }
 
-/* ================= FORMULARIOS E INPUTS ================= */
 .form-group {
   text-align: left;
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
 
 .form-group label {
   display: block;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   margin-bottom: 5px;
-  color: var(--text-main);
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
+}
+
+.chibi-custom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
 }
 
 input[type="text"],
-input[type="time"],
 input[type="date"],
 select {
   width: 100%;
-  padding: 10px 14px;
+  padding: 9px 12px;
   border: 2px solid var(--border-color);
   border-radius: var(--radius-sm);
   font-family: 'Nunito', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--text-main);
   background: var(--bg-main);
   outline: none;
-  transition: border-color 0.2s;
 }
 
 input:focus, select:focus {
   border-color: var(--primary);
 }
 
-/* Selectores de Avatar y Temas */
-.avatar-selector {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.avatar-btn {
-  flex: 1;
-  font-size: 1.5rem;
-  padding: 8px 0;
-  border: 2px solid var(--border-color);
-  background: var(--bg-main);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.avatar-btn.selected, .avatar-btn:hover {
-  border-color: var(--primary);
-  background: var(--bg-soft);
-  transform: translateY(-2px);
-}
-
 .theme-selector-onboarding {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: center;
   padding: 6px 0;
 }
 
 .theme-dot {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 3px solid #fff;
   box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -230,12 +376,13 @@ input:focus, select:focus {
 .theme-dot.lilac { background: #9b6dff; }
 .theme-dot.sky { background: #38bdf8; }
 .theme-dot.mint { background: #34d399; }
+.theme-dot.peach { background: #fb923c; }
+.theme-dot.lemon { background: #eab308; }
 
 .theme-dot.active, .theme-dot:hover {
   transform: scale(1.18);
   outline: 2px solid var(--text-main);
 }
-
 /* ================= BOTONES ================= */
 .btn-primary {
   width: 100%;
@@ -246,9 +393,9 @@ input:focus, select:focus {
   border-radius: var(--radius-md);
   font-family: 'Quicksand', sans-serif;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.98rem;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(255, 107, 157, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   transition: background 0.2s, transform 0.15s;
 }
 
@@ -260,7 +407,7 @@ input:focus, select:focus {
 .btn-sm {
   width: auto;
   padding: 8px 14px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
 .btn-small {
@@ -270,7 +417,7 @@ input:focus, select:focus {
   padding: 7px 12px;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -281,7 +428,7 @@ input:focus, select:focus {
   padding: 7px 12px;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -305,11 +452,11 @@ input:focus, select:focus {
   cursor: pointer;
 }
 
-/* ================= LAYOUT PRINCIPAL ================= */
+/* ================= LAYOUT & TABS ================= */
 .app-wrapper {
-  max-width: 820px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -319,11 +466,11 @@ input:focus, select:focus {
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 14px 18px;
+  padding: 12px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   box-shadow: var(--shadow);
   margin-bottom: 14px;
 }
@@ -331,28 +478,27 @@ input:focus, select:focus {
 .user-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .user-avatar {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   background: var(--bg-soft);
   border: 2px solid var(--primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.6rem;
+  font-size: 1.55rem;
 }
 
 .user-info h2 {
-  font-size: 1.15rem;
-  color: var(--text-main);
+  font-size: 1.1rem;
 }
 
 .user-meta {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -367,44 +513,23 @@ input:focus, select:focus {
   background: var(--bg-soft);
   border: 1.5px solid var(--primary);
   color: var(--primary);
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 99px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1.5px solid var(--border-color);
   background: var(--bg-main);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s;
-}
-
-.icon-btn:hover {
-  transform: scale(1.08);
-  background: var(--bg-soft);
-}
-/* ================= MASCOT BANNER & TABS ================= */
-.mascot-banner {
-  margin-bottom: 14px;
-}
-
-.mascot-bubble {
-  background: linear-gradient(90deg, var(--bg-card), var(--bg-soft));
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  font-size: 0.9rem;
-  color: var(--text-main);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
 .tab-nav {
@@ -424,21 +549,19 @@ input:focus, select:focus {
   background: var(--bg-card);
   border: 1.5px solid var(--border-color);
   color: var(--text-muted);
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 99px;
   font-family: 'Quicksand', sans-serif;
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .tab-btn.active {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(255, 107, 157, 0.25);
 }
 
 .main-content {
@@ -447,16 +570,10 @@ input:focus, select:focus {
 
 .tab-panel {
   display: none;
-  animation: fadeIn 0.25s ease;
 }
 
 .tab-panel.active {
   display: block;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .section-header {
@@ -464,52 +581,49 @@ input:focus, select:focus {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .section-header h3 {
-  font-size: 1.15rem;
-  color: var(--text-main);
+  font-size: 1.12rem;
 }
 
 .date-badge, .badge-soft {
   background: var(--bg-soft);
   color: var(--primary);
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 99px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
 .helper-text, .small-note {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
   margin-bottom: 12px;
 }
 
-/* ================= SKINCARE STEPS & POMODORO ================= */
+/* ================= SKINCARE & POMODORO ================= */
 .skincare-steps {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .step-card {
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
-  transition: transform 0.2s, border-color 0.2s;
+  padding: 13px 15px;
 }
 
 .step-card.completed {
-  opacity: 0.72;
+  opacity: 0.7;
   background: var(--bg-soft);
 }
 
 .highlight-card {
   border-color: var(--primary);
-  box-shadow: var(--shadow);
 }
 
 .step-header {
@@ -519,10 +633,10 @@ input:focus, select:focus {
 }
 
 .step-icon {
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   background: var(--bg-soft);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -535,42 +649,38 @@ input:focus, select:focus {
 }
 
 .step-header h4 {
-  font-size: 0.98rem;
-  color: var(--text-main);
-  margin-bottom: 2px;
+  font-size: 0.95rem;
 }
 
 .step-header p {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 .step-check {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   accent-color: var(--primary);
   cursor: pointer;
-  flex-shrink: 0;
 }
 
 .pomodoro-box {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1.5px dashed var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
 .timer-display {
   font-family: 'Quicksand', sans-serif;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   font-weight: 700;
   color: var(--primary);
   background: var(--bg-soft);
-  padding: 4px 14px;
+  padding: 4px 12px;
   border-radius: 10px;
 }
 
@@ -579,11 +689,105 @@ input:focus, select:focus {
   gap: 6px;
 }
 
-/* ================= TAREAS, PROYECTOS Y EXÁMENES ================= */
+/* ================= HORARIO EN BLANCO EDITABLE (LUNES A SÁBADO, 8 FILAS) ================= */
+.schedule-card, .habit-card, .rewards-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.timetable-grid {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.timetable-grid th {
+  background: var(--bg-soft);
+  color: var(--primary);
+  padding: 9px 6px;
+  border: 1.5px solid var(--border-color);
+  font-weight: 800;
+}
+
+.timetable-grid td {
+  border: 1.5px solid var(--border-color);
+  padding: 4px;
+  background: var(--bg-card);
+}
+
+.timetable-grid tr.receso-row td {
+  background: var(--bg-soft);
+}
+
+.cell-input {
+  width: 100%;
+  border: none !important;
+  background: transparent !important;
+  padding: 6px 4px !important;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cell-input.time-col {
+  font-weight: 800;
+  color: var(--primary);
+  min-width: 95px;
+}
+
+.cell-input:focus {
+  background: var(--bg-main) !important;
+  border-radius: 6px;
+}
+
+/* ================= GALERÍA DE FOTOS DEL CELULAR ================= */
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.photo-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.photo-card img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-meta {
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ================= TAREAS, PROYECTOS, HÁBITOS & MODALES ================= */
 .filter-pills {
   display: flex;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   overflow-x: auto;
 }
 
@@ -607,15 +811,14 @@ input:focus, select:focus {
 .cards-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .item-card {
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  padding: 13px 15px;
 }
 
 .item-top {
@@ -623,22 +826,22 @@ input:focus, select:focus {
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .subject-tag {
   background: var(--bg-soft);
   color: var(--primary);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 99px;
   display: inline-block;
   margin-bottom: 4px;
 }
 
 .priority-badge {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 99px;
@@ -652,10 +855,10 @@ input:focus, select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--border-color);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
@@ -665,16 +868,14 @@ input:focus, select:focus {
   color: #ef4444;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.82rem;
 }
 
-/* Barra de Progreso Proyectos */
 .progress-bar-wrap {
   background: var(--bg-soft);
   height: 10px;
   border-radius: 99px;
   overflow: hidden;
-  margin: 8px 0 10px;
+  margin: 8px 0;
 }
 
 .progress-bar-fill {
@@ -693,75 +894,17 @@ input:focus, select:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.83rem;
-  cursor: pointer;
-}
-
-.stage-item input {
-  accent-color: var(--primary);
-}
-
-/* ================= HORARIO, HÁBITOS Y PREMIOS ================= */
-.schedule-card, .habit-card, .rewards-card {
-  background: var(--bg-card);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-.schedule-card h4, .habit-card h4, .rewards-card h4 {
-  margin-bottom: 10px;
-  color: var(--primary);
-}
-
-.timeline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.timeline-row {
-  display: flex;
-  gap: 12px;
-  padding: 8px 10px;
-  background: var(--bg-main);
-  border-radius: 10px;
-  font-size: 0.86rem;
-}
-
-.timeline-time {
-  font-weight: 800;
-  color: var(--primary);
-  min-width: 92px;
-}
-
-.rotation-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.88rem;
-}
-
-.rotation-list li {
-  padding: 6px 10px;
-  background: var(--bg-main);
-  border-radius: 8px;
-}
-
-.table-responsive {
-  overflow-x: auto;
+  font-size: 0.82rem;
 }
 
 .habit-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .habit-table th, .habit-table td {
-  padding: 8px 6px;
+  padding: 8px 5px;
   border-bottom: 1px solid var(--border-color);
   text-align: center;
 }
@@ -775,7 +918,6 @@ input:focus, select:focus {
   width: 18px;
   height: 18px;
   accent-color: var(--primary);
-  cursor: pointer;
 }
 
 .rewards-grid {
@@ -788,10 +930,10 @@ input:focus, select:focus {
   background: var(--bg-main);
   border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 11px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .reward-item.unlocked {
@@ -800,17 +942,16 @@ input:focus, select:focus {
 }
 
 .pts-tag {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--primary);
 }
 
 .status-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
-/* ================= MODALES & FOOTER ================= */
 .modal {
   position: fixed;
   inset: 0;
@@ -820,25 +961,24 @@ input:focus, select:focus {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 2000;
+  z-index: 3000;
 }
 
 .modal-content {
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 22px;
+  padding: 20px;
   width: 100%;
   max-width: 420px;
   box-shadow: var(--shadow);
-  animation: popIn 0.25s ease;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .close-modal {
@@ -855,39 +995,19 @@ input:focus, select:focus {
 .divider {
   border: none;
   border-top: 1px solid var(--border-color);
-  margin: 16px 0;
+  margin: 14px 0;
 }
 
 .app-footer {
   text-align: center;
-  padding: 20px 10px 10px;
-  font-size: 0.82rem;
+  padding: 18px 10px 10px;
+  font-size: 0.8rem;
   color: var(--text-muted);
   font-weight: 600;
 }
 
-/* ================= RESPONSIVE MOBILE (iOS / Android) ================= */
 @media (max-width: 540px) {
-  .form-row, .stages-checklist, .rewards-grid {
+  .form-row, .stages-checklist, .rewards-grid, .chibi-custom-grid {
     grid-template-columns: 1fr;
   }
-
-  .top-header {
-    padding: 12px;
-  }
-
-  .user-info h2 {
-    font-size: 1rem;
-  }
-
-  .pomodoro-box {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
-  .timer-controls {
-    justify-content: center;
-  }
 }
-
