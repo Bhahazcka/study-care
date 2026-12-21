@@ -29,14 +29,16 @@
     <p class="intro-sub">✨ Tu Universo Académico • STUDY CARE ✨</p>
   </div>
 
-  <!-- AVATAR CHIBI FLOTANTE MOVIBLE E INTERACTIVO -->
-  <div id="floating-chibi" class="floating-chibi hidden" title="¡Muéveme o tócame!">
-    <div class="chibi-speech hidden" id="chibi-speech">¡Hola! ✨</div>
-    <div class="chibi-body" id="chibi-visual">
-      <span class="chibi-acc" id="chibi-acc-display">🎀</span>
-      <span class="chibi-face" id="chibi-face-display">👧🏻</span>
-      <span class="chibi-outfit" id="chibi-outfit-display">👗</span>
-    </div>
+  <!-- CHIBI FLOTANTE 1 (DERECHA) -->
+  <div id="chibi-1" class="floating-chibi hidden" data-chibi-idx="0" title="¡Tócame para hablar o muéveme!">
+    <div class="chibi-speech hidden" id="chibi-speech-0">¡Hola! ✨</div>
+    <div class="chibi-svg-wrap" id="chibi-render-0"></div>
+  </div>
+
+  <!-- CHIBI FLOTANTE 2 (IZQUIERDA - OPCIONAL) -->
+  <div id="chibi-2" class="floating-chibi chibi-left hidden" data-chibi-idx="1" title="¡Tócame para hablar o muéveme!">
+    <div class="chibi-speech hidden" id="chibi-speech-1">¡Ánimo! 🌸</div>
+    <div class="chibi-svg-wrap" id="chibi-render-1"></div>
   </div>
 
   <!-- PANTALLA DE BIENVENIDA / REGISTRO LOCAL -->
@@ -44,7 +46,7 @@
     <div class="welcome-card">
       <div class="welcome-badge">🌸 Crea tu Espacio Personal</div>
       <h1>STUDY CARE</h1>
-      <p class="subtitle">Organiza tus materias, horarios y fotos sin estrés ✨</p>
+      <p class="subtitle">Organiza tus materias, horarios y chibis hablantes ✨</p>
       
       <form id="onboarding-form">
         <div class="form-group">
@@ -67,29 +69,11 @@
         </div>
 
         <div class="form-group">
-          <label>Personaliza tu Chibi Compañera</label>
-          <div class="chibi-custom-grid">
-            <select id="ob-chibi-face" title="Personaje">
-              <option value="👧🏻">👧🏻 Chibi Dulce</option>
-              <option value="👩🏻‍🎤">👩🏻‍🎤 Chibi Star</option>
-              <option value="🧚🏻‍♀️">🧚🏻‍♀️ Chibi Hada</option>
-              <option value="🐱">🐱 Neko Kawaii</option>
-              <option value="🐰">🐰 Bunny Soft</option>
-            </select>
-            <select id="ob-chibi-acc" title="Accesorio">
-              <option value="🎀">🎀 Moño</option>
-              <option value="👑">👑 Corona</option>
-              <option value="🌸">🌸 Flor</option>
-              <option value="🎧">🎧 Audífonos</option>
-              <option value="✨">✨ Destellos</option>
-            </select>
-            <select id="ob-chibi-outfit" title="Estilo">
-              <option value="👗">👗 Vestido</option>
-              <option value="👚">👚 Casual</option>
-              <option value="🎒">🎒 Escolar</option>
-              <option value="💖">💖 Corazón</option>
-            </select>
-          </div>
+          <label>¿Cuántos Chibis quieres en tu pantalla?</label>
+          <select id="ob-chibi-count">
+            <option value="1">1 Chibi compañero</option>
+            <option value="2" selected>2 Chibis independientes (uno a cada lado)</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -113,7 +97,7 @@
   <div id="app-container" class="app-wrapper hidden">
     <header class="top-header">
       <div class="user-info">
-        <div class="user-avatar" id="header-avatar">👧🏻</div>
+        <div class="user-avatar" id="header-avatar">✨</div>
         <div>
           <h2 id="header-greeting">¡Hola! ✨</h2>
           <span class="user-meta" id="header-meta">Secundaria</span>
@@ -124,8 +108,8 @@
         <div class="points-pill">
           <span>⭐</span> <strong id="total-points">0</strong> pts
         </div>
-        <button id="sound-toggle" class="icon-btn" title="Sonidos">🔊</button>
-        <button id="settings-btn" class="icon-btn" title="Personalizar Chibi y Colores">🎨</button>
+        <button id="sound-toggle" class="icon-btn" title="Voz y Sonidos">🔊</button>
+        <button id="settings-btn" class="icon-btn" title="Personalizar Chibis y Colores">🎨</button>
       </div>
     </header>
 
@@ -211,7 +195,7 @@
           </div>
         </div>
       </section>
-      <!-- PESTAÑA 2: HORARIO EN BLANCO EDITABLE (LUNES A SÁBADO, 7 PERIODOS + RECESO = 8) -->
+      <!-- PESTAÑA 2: HORARIO EN BLANCO EDITABLE (LUNES A SÁBADO, 8 PERIODOS) -->
       <section id="tab-horario" class="tab-panel">
         <div class="section-header">
           <h3>Horario Escolar Editable</h3>
@@ -270,7 +254,7 @@
           </label>
           <input type="file" id="photo-upload-input" accept="image/*" class="hidden" />
         </div>
-        <p class="helper-text">📱 Sube fotos de tu galería (apuntes del pizarrón, inspiración aesthetic o recuerdos con amigas).</p>
+        <p class="helper-text">📱 Sube fotos de tu galería (apuntes, stickers o recuerdos con amigas).</p>
         <div id="photos-gallery" class="photos-grid"></div>
       </section>
 
@@ -371,11 +355,11 @@
     </div>
   </div>
 
-  <!-- MODAL: PERSONALIZAR CHIBI Y 6 TONOS PASTEL -->
+  <!-- MODAL: PERSONALIZAR CHIBIS ESTILO DOODLE/MANHWA Y 6 TONOS PASTEL -->
   <div id="modal-settings" class="modal hidden">
-    <div class="modal-content">
+    <div class="modal-content modal-scroll">
       <div class="modal-header">
-        <h4>🎨 Personalizar Mi Universo & Chibi</h4>
+        <h4>🎨 Mi Universo & Chibis Doodle</h4>
         <button class="close-modal" data-close="modal-settings">✕</button>
       </div>
       
@@ -392,28 +376,110 @@
       </div>
 
       <div class="form-group">
-        <label>Personaliza tu Chibi Movible</label>
-        <div class="chibi-custom-grid">
-          <select id="set-chibi-face">
-            <option value="👧🏻">👧🏻 Chibi Dulce</option>
-            <option value="👩🏻‍🎤">👩🏻‍🎤 Chibi Star</option>
-            <option value="🧚🏻‍♀️">🧚🏻‍♀️ Chibi Hada</option>
-            <option value="🐱">🐱 Neko Kawaii</option>
-            <option value="🐰">🐰 Bunny Soft</option>
-          </select>
-          <select id="set-chibi-acc">
-            <option value="🎀">🎀 Moño</option>
-            <option value="👑">👑 Corona</option>
-            <option value="🌸">🌸 Flor</option>
-            <option value="🎧">🎧 Audífonos</option>
-            <option value="✨">✨ Destellos</option>
-          </select>
-          <select id="set-chibi-outfit">
-            <option value="👗">👗 Vestido</option>
-            <option value="👚">👚 Casual</option>
-            <option value="🎒">🎒 Escolar</option>
-            <option value="💖">💖 Corazón</option>
-          </select>
+        <label>Cantidad de Chibis en Pantalla</label>
+        <select id="set-chibi-count">
+          <option value="1">1 Chibi compañero</option>
+          <option value="2">2 Chibis independientes (uno a cada lado)</option>
+        </select>
+      </div>
+
+      <!-- CONFIGURADOR CHIBI 1 -->
+      <div class="chibi-editor-box">
+        <h5>✨ Chibi 1 (Derecha)</h5>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Peinado Manhwa</label>
+            <select id="c0-hair">
+              <option value="black-spiky">🖤 Pelinegro Despeinado</option>
+              <option value="blonde-wavy">💛 Rubio Ondulado</option>
+              <option value="silver-soft">🤍 Peliplata Suave</option>
+              <option value="brown-buns">🤎 Moñitos / Coletas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expresión</label>
+            <select id="c0-expr">
+              <option value="tsundere">😤 Serio / Tsundere</option>
+              <option value="waah">😱 ¡WAAAH! Sorpresa</option>
+              <option value="smug">😼 Gatito Travieso (・ω・)</option>
+              <option value="cry">😭 Llorando / Drama</option>
+              <option value="sparkle">🥹 Ojitos Brillantes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pose del Cuerpito</label>
+            <select id="c0-pose">
+              <option value="wave">🙋 Saludando feliz</option>
+              <option value="think">🤔 Pensando (mentón)</option>
+              <option value="run">🏃 Corriendo apurado</option>
+              <option value="shy">🥺 Tímido manitos juntas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Personalidad / Voz</label>
+            <select id="c0-voice">
+              <option value="tsundere">Regañón Tierno</option>
+              <option value="cute">Dulce y Animador</option>
+              <option value="wise">Estudioso / Sabio</option>
+            </select>
+          </div>
+        </div>
+        <div class="sticker-upload-row">
+          <label for="c0-sticker-input" class="btn-soft btn-sm" style="cursor:pointer;">🖼️ Usar Sticker Propio</label>
+          <input type="file" id="c0-sticker-input" accept="image/*" class="hidden" />
+          <button type="button" class="btn-outline btn-sm" onclick="clearCustomSticker(0)">Usar Doodle</button>
+        </div>
+      </div>
+
+      <!-- CONFIGURADOR CHIBI 2 -->
+      <div class="chibi-editor-box" id="editor-chibi-2">
+        <h5>🌸 Chibi 2 (Izquierda)</h5>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Peinado Manhwa</label>
+            <select id="c1-hair">
+              <option value="blonde-wavy" selected>💛 Rubio Ondulado</option>
+              <option value="black-spiky">🖤 Pelinegro Despeinado</option>
+              <option value="silver-soft">🤍 Peliplata Suave</option>
+              <option value="brown-buns">🤎 Moñitos / Coletas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expresión</label>
+            <select id="c1-expr">
+              <option value="waah" selected>😱 ¡WAAAH! Sorpresa</option>
+              <option value="tsundere">😤 Serio / Tsundere</option>
+              <option value="smug">😼 Gatito Travieso (・ω・)</option>
+              <option value="cry">😭 Llorando / Drama</option>
+              <option value="sparkle">🥹 Ojitos Brillantes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pose del Cuerpito</label>
+            <select id="c1-pose">
+              <option value="think" selected>🤔 Pensando (mentón)</option>
+              <option value="wave">🙋 Saludando feliz</option>
+              <option value="run">🏃 Corriendo apurado</option>
+              <option value="shy">🥺 Tímido manitos juntas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Personalidad / Voz</label>
+            <select id="c1-voice">
+              <option value="cute" selected>Dulce y Animador</option>
+              <option value="tsundere">Regañón Tierno</option>
+              <option value="wise">Estudioso / Sabio</option>
+            </select>
+          </div>
+        </div>
+        <div class="sticker-upload-row">
+          <label for="c1-sticker-input" class="btn-soft btn-sm" style="cursor:pointer;">🖼️ Usar Sticker Propio</label>
+          <input type="file" id="c1-sticker-input" accept="image/*" class="hidden" />
+          <button type="button" class="btn-outline btn-sm" onclick="clearCustomSticker(1)">Usar Doodle</button>
         </div>
       </div>
 
