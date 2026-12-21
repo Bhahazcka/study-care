@@ -1,9 +1,9 @@
 /* =========================================================
-   STUDY CARE - MY ACADEMIC UNIVERSE
-   TechRep SRL (2027) - Core Application Logic
+   STUDY CARE - MY ACADEMIC UNIVERSE v2
+   TechRep SRL (2027) - Chibi Drag, Photos & 8-Period Timetable
    ========================================================= */
 
-const STORAGE_KEY = 'study_care_universe_v1';
+const STORAGE_KEY = 'study_care_universe_v2';
 
 const DEFAULT_HABITS = [
   'Anoté todas mis tareas del día',
@@ -22,12 +22,13 @@ const PROJECT_STAGES = [
   '6. Repasar y dejar listo'
 ];
 
-const MASCOT_TIPS = [
-  '🌸 Regla de oro: Si un profe anuncia tarea hoy, se anota hoy mismo. ¡Tú puedes!',
-  '💧 No necesitas terminar una maqueta hoy. Avanza 25 minutos y celebra tu progreso.',
-  '🌙 Dormir también es estudiar: tu cerebro guarda todo lo que aprendiste mientras descansas.',
-  '✨ Un poquito cada día vence al estrés de la noche anterior. ¡Brilla hoy!',
-  '🎀 Recuerda dejar lista tu mochila antes de acostarte para despertar tranquila.'
+const CHIBI_REACTIONS = [
+  '¡Yuju! ¡Tú puedes con todo hoy! ✨',
+  '¡No olvides tomar agüita mientras estudias! 💧',
+  '¡Qué bonito te está quedando tu horario! 🌸',
+  '¡Un bloque de 25 min y brillamos! 💖',
+  '¡Wiii! ¡Me encanta pasear por tu pantalla! 🎀',
+  '¡Recuerda tu Beauty Sleep hoy! 🌙'
 ];
 
 let state = {
@@ -36,9 +37,10 @@ let state = {
   points: 0,
   routineChecks: {},
   routineDate: '',
+  timetable: {},
   tasks: [],
   projects: [],
-  exams: [],
+  photos: [],
   habits: {}
 };
 
@@ -47,7 +49,7 @@ let timerInterval = null;
 let timerSeconds = 25 * 60;
 let isTimerRunning = false;
 
-/* ================= SINTETIZADOR DE SONIDOS KAWAII (WEB AUDIO API) ================= */
+/* ================= SONIDOS KAWAII ================= */
 function playSound(type) {
   if (!state.soundEnabled) return;
   try {
@@ -57,13 +59,12 @@ function playSound(type) {
     const gain = ctx.createGain();
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     const now = ctx.currentTime;
 
     if (type === 'pop') {
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(820, now + 0.08);
       gain.gain.setValueAtTime(0.12, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
       osc.start(now);
@@ -72,11 +73,19 @@ function playSound(type) {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(660, now);
       osc.frequency.setValueAtTime(880, now + 0.08);
-      osc.frequency.setValueAtTime(1174.66, now + 0.16);
+      osc.frequency.setValueAtTime(1174, now + 0.16);
       gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
       osc.start(now);
       osc.stop(now + 0.35);
+    } else if (type === 'chibi') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(700, now);
+      osc.frequency.exponentialRampToValueAtTime(1050, now + 0.12);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
     } else if (type === 'bell') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(880, now);
@@ -86,22 +95,17 @@ function playSound(type) {
       osc.start(now);
       osc.stop(now + 0.65);
     }
-  } catch (e) {
-    // Silencio seguro si el navegador bloquea audio antes de interacción
-  }
+  } catch (e) {}
 }
 
-/* ================= ALMACENAMIENTO LOCAL ================= */
+/* ================= GUARDADO LOCAL ================= */
 function loadState() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       state = { ...state, ...JSON.parse(saved) };
-    } catch (e) {
-      console.error('Error leyendo datos guardados', e);
-    }
+    } catch (e) {}
   }
-
   const todayStr = new Date().toISOString().split('T')[0];
   if (state.routineDate !== todayStr) {
     state.routineDate = todayStr;
@@ -111,15 +115,27 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('Memoria llena: borra alguna foto antigua para seguir guardando.');
+  }
   updatePointsUI();
 }
-
-/* ================= INICIALIZACIÓN Y ONBOARDING ================= */
+/* ================= ARRANQUE E INTRO ANIMADA ================= */
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
   setupOnboardingListeners();
   setupAppListeners();
+  initDraggableChibi();
+
+  const splash = document.getElementById('intro-splash');
+  if (splash) {
+    setTimeout(() => {
+      splash.classList.add('fade-out');
+      setTimeout(() => splash.remove(), 750);
+    }, 3200);
+  }
 
   if (!state.profile) {
     document.getElementById('welcome-screen').classList.remove('hidden');
@@ -129,17 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupOnboardingListeners() {
-  let selectedAvatar = '🐰';
   let selectedTheme = 'pink';
-
-  document.querySelectorAll('#avatar-selector .avatar-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#avatar-selector .avatar-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedAvatar = btn.dataset.avatar;
-      playSound('pop');
-    });
-  });
 
   document.querySelectorAll('[data-set-theme]').forEach(dot => {
     dot.addEventListener('click', () => {
@@ -151,17 +157,16 @@ function setupOnboardingListeners() {
     });
   });
 
-  const form = document.getElementById('onboarding-form');
-  form.addEventListener('submit', (e) => {
+  document.getElementById('onboarding-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.profile = {
       name: document.getElementById('input-name').value.trim(),
       grade: document.getElementById('input-grade').value.trim(),
       shift: document.getElementById('input-shift').value,
-      homeTime: document.getElementById('input-home-time').value,
-      sleepTime: document.getElementById('input-sleep-time').value,
-      avatar: selectedAvatar,
-      theme: selectedTheme
+      theme: selectedTheme,
+      chibiFace: document.getElementById('ob-chibi-face').value,
+      chibiAcc: document.getElementById('ob-chibi-acc').value,
+      chibiOutfit: document.getElementById('ob-chibi-outfit').value
     };
     saveState();
     playSound('sparkle');
@@ -171,278 +176,226 @@ function setupOnboardingListeners() {
 }
 
 function launchApp() {
-  const { name, grade, shift, sleepTime, avatar, theme } = state.profile;
+  const { name, grade, shift, theme, chibiFace, chibiAcc, chibiOutfit } = state.profile;
   document.documentElement.setAttribute('data-theme', theme || 'pink');
 
   document.getElementById('app-container').classList.remove('hidden');
-  document.getElementById('header-avatar').textContent = avatar || '🐰';
-  document.getElementById('header-greeting').textContent = `¡Hola, ${name}! ✨`;
-  document.getElementById('header-meta').textContent = `${grade} • ${shift === 'tarde' ? 'Turno Tarde' : 'Turno Mañana'}`;
-  document.getElementById('sleep-goal-label').textContent = sleepTime || '23:30';
-  document.getElementById('schedule-shift-badge').textContent = shift === 'tarde' ? 'Turno Tarde' : 'Turno Mañana';
+  document.getElementById('floating-chibi').classList.remove('hidden');
+
+  document.getElementById('header-avatar').textContent = chibiFace || '👧🏻';
+  document.getElementById('header-greeting').textContent = '¡Hola, ' + name + '! ✨';
+  document.getElementById('header-meta').textContent = grade + ' • ' + (shift === 'tarde' ? 'Turno Tarde' : 'Turno Mañana');
   document.getElementById('sound-toggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+  updateChibiVisuals();
+
+  // Sincronizar selectores de ajustes
+  document.getElementById('set-chibi-face').value = chibiFace || '👧🏻';
+  document.getElementById('set-chibi-acc').value = chibiAcc || '🎀';
+  document.getElementById('set-chibi-outfit').value = chibiOutfit || '👗';
 
   const options = { weekday: 'long', day: 'numeric', month: 'short' };
   document.getElementById('today-date-label').textContent = new Date().toLocaleDateString('es-ES', options);
 
-  const randomTip = MASCOT_TIPS[Math.floor(Math.random() * MASCOT_TIPS.length)];
-  document.getElementById('mascot-message').innerHTML = randomTip;
-
   restoreRoutineChecks();
+  renderTimetable();
   renderTasks();
   renderProjects();
-  renderExams();
-  renderSchedule();
+  renderPhotos();
   renderHabits();
   updatePointsUI();
 }
-/* ================= LISTENERS PRINCIPALES ================= */
-function setupAppListeners() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      playSound('pop');
-    });
-  });
 
-  document.getElementById('sound-toggle').addEventListener('click', (e) => {
-    state.soundEnabled = !state.soundEnabled;
-    e.target.textContent = state.soundEnabled ? '🔊' : '🔇';
-    if (state.soundEnabled) playSound('pop');
-    saveState();
-  });
+function updateChibiVisuals() {
+  if (!state.profile) return;
+  document.getElementById('chibi-face-display').textContent = state.profile.chibiFace || '👧🏻';
+  document.getElementById('chibi-acc-display').textContent = state.profile.chibiAcc || '🎀';
+  document.getElementById('chibi-outfit-display').textContent = state.profile.chibiOutfit || '👗';
+  document.getElementById('header-avatar').textContent = state.profile.chibiFace || '👧🏻';
+}
 
-  document.getElementById('open-task-modal').addEventListener('click', () => openModal('modal-task'));
-  document.getElementById('open-project-modal').addEventListener('click', () => openModal('modal-project'));
-  document.getElementById('open-exam-modal').addEventListener('click', () => openModal('modal-exam'));
-  document.getElementById('settings-btn').addEventListener('click', () => openModal('modal-settings'));
+/* ================= AVATAR CHIBI FLOTANTE MOVIBLE ================= */
+function initDraggableChibi() {
+  const chibi = document.getElementById('floating-chibi');
+  const speech = document.getElementById('chibi-speech');
+  let isDragging = false;
+  let hasMoved = false;
+  let offsetX = 0;
+  let offsetY = 0;
+  let speechTimeout = null;
 
-  document.querySelectorAll('.close-modal').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById(btn.dataset.close).classList.add('hidden');
-      playSound('pop');
-    });
-  });
+  function triggerChibiReaction() {
+    chibi.classList.remove('bounce-react');
+    void chibi.offsetWidth;
+    chibi.classList.add('bounce-react');
+    playSound('chibi');
 
-  document.querySelectorAll('.step-check').forEach(chk => {
-    chk.addEventListener('change', (e) => {
-      const id = e.target.dataset.stepId;
-      const card = e.target.closest('.step-card');
-      state.routineChecks[id] = e.target.checked;
-      if (e.target.checked) {
-        card.classList.add('completed');
-        addPoints(1);
-        playSound('sparkle');
-      } else {
-        card.classList.remove('completed');
-        addPoints(-1);
-      }
-      saveState();
-    });
-  });
+    const msg = CHIBI_REACTIONS[Math.floor(Math.random() * CHIBI_REACTIONS.length)];
+    speech.textContent = msg;
+    speech.classList.remove('hidden');
 
-  document.getElementById('timer-start').addEventListener('click', () => {
-    if (isTimerRunning) {
-      pauseTimer();
+    clearTimeout(speechTimeout);
+    speechTimeout = setTimeout(() => {
+      speech.classList.add('hidden');
+    }, 2800);
+  }
+
+  function onStart(clientX, clientY) {
+    isDragging = true;
+    hasMoved = false;
+    const rect = chibi.getBoundingClientRect();
+    offsetX = clientX - rect.left;
+    offsetY = clientY - rect.top;
+  }
+
+  function onMove(clientX, clientY) {
+    if (!isDragging) return;
+    hasMoved = true;
+    let newLeft = clientX - offsetX;
+    let newTop = clientY - offsetY;
+
+    const maxX = window.innerWidth - chibi.offsetWidth - 6;
+    const maxY = window.innerHeight - chibi.offsetHeight - 6;
+    newLeft = Math.max(6, Math.min(newLeft, maxX));
+    newTop = Math.max(6, Math.min(newTop, maxY));
+
+    chibi.style.left = newLeft + 'px';
+    chibi.style.top = newTop + 'px';
+    chibi.style.right = 'auto';
+    chibi.style.bottom = 'auto';
+  }
+
+  function onEnd() {
+    if (!isDragging) return;
+    isDragging = false;
+
+    // Acoplar suavemente al borde izquierdo o derecho del celular
+    const rect = chibi.getBoundingClientRect();
+    const midX = rect.left + rect.width / 2;
+    if (midX < window.innerWidth / 2) {
+      chibi.style.left = '10px';
+      chibi.style.right = 'auto';
     } else {
-      startTimer();
+      chibi.style.left = 'auto';
+      chibi.style.right = '10px';
     }
-  });
+    triggerChibiReaction();
+  }
 
-  document.getElementById('timer-break').addEventListener('click', () => {
-    pauseTimer();
-    timerSeconds = 5 * 60;
-    updateTimerDisplay();
-    playSound('pop');
-  });
+  // Touch (Android / iOS)
+  chibi.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    onStart(t.clientX, t.clientY);
+  }, { passive: true });
 
-  document.getElementById('timer-reset').addEventListener('click', () => {
-    pauseTimer();
-    timerSeconds = 25 * 60;
-    updateTimerDisplay();
-    playSound('pop');
-  });
+  window.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const t = e.touches[0];
+    onMove(t.clientX, t.clientY);
+  }, { passive: true });
 
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentTaskFilter = btn.dataset.filter;
-      renderTasks();
-      playSound('pop');
-    });
-  });
+  window.addEventListener('touchend', onEnd);
 
-  document.getElementById('form-task').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const newTask = {
-      id: Date.now(),
-      subject: document.getElementById('task-subject').value,
-      title: document.getElementById('task-title').value.trim(),
-      date: document.getElementById('task-date').value,
-      priority: document.getElementById('task-priority').value,
-      done: false
-    };
-    state.tasks.unshift(newTask);
-    addPoints(1);
-    saveState();
-    renderTasks();
-    e.target.reset();
-    document.getElementById('modal-task').classList.add('hidden');
-    playSound('sparkle');
+  // Mouse (PC)
+  chibi.addEventListener('mousedown', (e) => {
+    onStart(e.clientX, e.clientY);
   });
-
-  document.getElementById('form-project').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const newProj = {
-      id: Date.now(),
-      title: document.getElementById('project-title').value.trim(),
-      subject: document.getElementById('project-subject').value.trim(),
-      date: document.getElementById('project-date').value,
-      completedStages: []
-    };
-    state.projects.unshift(newProj);
-    addPoints(2);
-    saveState();
-    renderProjects();
-    e.target.reset();
-    document.getElementById('modal-project').classList.add('hidden');
-    playSound('sparkle');
+  window.addEventListener('mousemove', (e) => {
+    onMove(e.clientX, e.clientY);
   });
-
-  document.getElementById('form-exam').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const newExam = {
-      id: Date.now(),
-      subject: document.getElementById('exam-subject').value.trim(),
-      topics: document.getElementById('exam-topics').value.trim(),
-      date: document.getElementById('exam-date').value
-    };
-    state.exams.unshift(newExam);
-    addPoints(2);
-    saveState();
-    renderExams();
-    e.target.reset();
-    document.getElementById('modal-exam').classList.add('hidden');
-    playSound('sparkle');
-  });
-
-  document.getElementById('reset-habits-btn').addEventListener('click', () => {
-    state.habits = {};
-    saveState();
-    renderHabits();
-    playSound('pop');
-  });
-
-  document.querySelectorAll('[data-change-theme]').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const theme = dot.dataset.changeTheme;
-      state.profile.theme = theme;
-      document.documentElement.setAttribute('data-theme', theme);
-      saveState();
-      playSound('pop');
-    });
-  });
-
-  document.querySelectorAll('[data-change-avatar]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const av = btn.dataset.changeAvatar;
-      state.profile.avatar = av;
-      document.getElementById('header-avatar').textContent = av;
-      saveState();
-      playSound('sparkle');
-    });
-  });
-
-  document.getElementById('reset-all-data').addEventListener('click', () => {
-    if (confirm('¿Segura que quieres borrar tu perfil actual para crear una cuenta nueva?')) {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
-  });
+  window.addEventListener('mouseup', onEnd);
 }
 
-function openModal(id) {
-  document.getElementById(id).classList.remove('hidden');
+/* ================= HORARIO EN BLANCO EDITABLE (8 PERIODOS L-S) ================= */
+function renderTimetable() {
+  const tbody = document.getElementById('timetable-tbody');
+  const days = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
+  const rows = [
+    { id: 1, label: '1° Periodo' },
+    { id: 2, label: '2° Periodo' },
+    { id: 3, label: '3° Periodo' },
+    { id: 4, label: '🍓 RECESO', isRecess: true },
+    { id: 5, label: '4° Periodo' },
+    { id: 6, label: '5° Periodo' },
+    { id: 7, label: '6° Periodo' },
+    { id: 8, label: '7° Periodo' }
+  ];
+
+  tbody.innerHTML = rows.map(row => {
+    const timeKey = 'time-' + row.id;
+    const timeVal = state.timetable[timeKey] || '';
+    const rowClass = row.isRecess ? 'receso-row' : '';
+
+    const dayCells = days.map(day => {
+      const cellKey = day + '-' + row.id;
+      const val = state.timetable[cellKey] || '';
+      const ph = row.isRecess ? 'Descanso / Merienda' : 'Materia...';
+      return '<td><input type="text" class="cell-input" data-cell="' + cellKey + '" value="' + val + '" placeholder="' + ph + '" /></td>';
+    }).join('');
+
+    return '<tr class="' + rowClass + '">' +
+      '<td><input type="text" class="cell-input time-col" data-cell="' + timeKey + '" value="' + timeVal + '" placeholder="' + row.label + '" /></td>' +
+      dayCells +
+    '</tr>';
+  }).join('');
+
+  tbody.querySelectorAll('.cell-input').forEach(inp => {
+    inp.addEventListener('input', (e) => {
+      state.timetable[e.target.dataset.cell] = e.target.value;
+      saveState();
+    });
+  });
+}
+/* ================= GALERÍA DE FOTOS ================= */
+function renderPhotos() {
+  const grid = document.getElementById('photos-gallery');
+  if (!state.photos || state.photos.length === 0) {
+    grid.innerHTML = '<div class="item-card" style="grid-column:1/-1;"><p class="small-note">📸 Toca "+ Subir Foto" para guardar imágenes desde la galería de tu celular.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = state.photos.map(p => {
+    return '<div class="photo-card">' +
+      '<img src="' + p.data + '" alt="Foto Study Care" />' +
+      '<div class="photo-meta">' +
+        '<span>📅 ' + p.date + '</span>' +
+        '<button class="delete-btn" onclick="deletePhoto(' + p.id + ')">Borrar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+window.deletePhoto = function(id) {
+  state.photos = state.photos.filter(p => p.id !== id);
+  saveState();
+  renderPhotos();
   playSound('pop');
-}
+};
 
-function startTimer() {
-  isTimerRunning = true;
-  document.getElementById('timer-start').textContent = '⏸️ Pausar';
-  playSound('pop');
-  timerInterval = setInterval(() => {
-    if (timerSeconds > 0) {
-      timerSeconds--;
-      updateTimerDisplay();
-    } else {
-      pauseTimer();
-      addPoints(2);
-      saveState();
-      playSound('bell');
-      alert('🎉 ¡Bloque terminado! Ganaste +2 puntos Study Care. Tómate 5 minutos de descanso.');
-      timerSeconds = 25 * 60;
-      updateTimerDisplay();
-    }
-  }, 1000);
-}
-
-function pauseTimer() {
-  isTimerRunning = false;
-  clearInterval(timerInterval);
-  document.getElementById('timer-start').textContent = '▶️ Iniciar 25m';
-}
-
-function updateTimerDisplay() {
-  const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-  const secs = String(timerSeconds % 60).padStart(2, '0');
-  document.getElementById('timer-display').textContent = mins + ':' + secs;
-}
-
-function restoreRoutineChecks() {
-  document.querySelectorAll('.step-check').forEach(chk => {
-    const id = chk.dataset.stepId;
-    const isChecked = !!state.routineChecks[id];
-    chk.checked = isChecked;
-    chk.closest('.step-card').classList.toggle('completed', isChecked);
-  });
-}
-/* ================= RENDERIZADO DE SECCIONES ================= */
+/* ================= TAREAS ================= */
 function renderTasks() {
   const list = document.getElementById('tasks-list');
   const filtered = state.tasks.filter(t => currentTaskFilter === 'all' || t.priority === currentTaskFilter);
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="item-card"><p class="small-note">✨ No hay tareas en esta vista. ¡Anota tus pendientes apenas los dejen!</p></div>';
+    list.innerHTML = '<div class="item-card"><p class="small-note">✨ No hay tareas aquí. ¡Anota tus pendientes apenas los dejen!</p></div>';
     return;
   }
 
-  const prioLabels = {
-    urgente: '🔴 Urgente',
-    proximo: '🟠 Próximo',
-    anticipado: '🟢 Anticipado'
-  };
+  const prioLabels = { urgente: '🔴 Urgente', proximo: '🟠 Próximo', anticipado: '🟢 Anticipado' };
 
   list.innerHTML = filtered.map(task => {
     const cardStyle = task.done ? 'opacity:0.65;' : '';
     const titleStyle = task.done ? 'text-decoration:line-through;' : '';
     const checkedAttr = task.done ? 'checked' : '';
-    const statusText = task.done ? '¡Completada!' : 'Marcar lista (+2 pts)';
+    const labelTxt = task.done ? '¡Lista!' : 'Completar (+2 pts)';
     return '<div class="item-card" style="' + cardStyle + '">' +
       '<div class="item-top">' +
-        '<div>' +
-          '<span class="subject-tag">' + task.subject + '</span>' +
-          '<h4 style="' + titleStyle + '">' + task.title + '</h4>' +
-        '</div>' +
+        '<div><span class="subject-tag">' + task.subject + '</span><h4 style="' + titleStyle + '">' + task.title + '</h4></div>' +
         '<span class="priority-badge prio-' + task.priority + '">' + prioLabels[task.priority] + '</span>' +
       '</div>' +
       '<div class="item-actions">' +
-        '<label style="cursor:pointer; display:flex; align-items:center; gap:6px;">' +
-          '<input type="checkbox" ' + checkedAttr + ' onchange="toggleTask(' + task.id + ')" /> ' + statusText +
-        '</label>' +
+        '<label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="checkbox" ' + checkedAttr + ' onchange="toggleTask(' + task.id + ')" /> ' + labelTxt + '</label>' +
         '<span>📅 ' + task.date + ' • <button class="delete-btn" onclick="deleteTask(' + task.id + ')">Eliminar</button></span>' +
       '</div>' +
     '</div>';
@@ -465,39 +418,29 @@ window.deleteTask = function(id) {
   renderTasks();
   playSound('pop');
 };
-
+/* ================= PROYECTOS ================= */
 function renderProjects() {
   const list = document.getElementById('projects-list');
   if (state.projects.length === 0) {
-    list.innerHTML = '<div class="item-card"><p class="small-note">🎨 Aún no tienes maquetas o exposiciones. Crea una y divídela en 6 pasos.</p></div>';
+    list.innerHTML = '<div class="item-card"><p class="small-note">🎨 Crea un proyecto para dividir tus maquetas o exposiciones en 6 etapas.</p></div>';
     return;
   }
 
   list.innerHTML = state.projects.map(proj => {
     const pct = Math.round((proj.completedStages.length / PROJECT_STAGES.length) * 100);
     const stagesHtml = PROJECT_STAGES.map((stage, idx) => {
-      const isDone = proj.completedStages.includes(idx);
-      const checkedAttr = isDone ? 'checked' : '';
-      return '<label class="stage-item">' +
-        '<input type="checkbox" ' + checkedAttr + ' onchange="toggleProjectStage(' + proj.id + ', ' + idx + ')" /> ' +
-        '<span>' + stage + '</span>' +
-      '</label>';
+      const checkedAttr = proj.completedStages.includes(idx) ? 'checked' : '';
+      return '<label class="stage-item"><input type="checkbox" ' + checkedAttr + ' onchange="toggleProjectStage(' + proj.id + ', ' + idx + ')" /> <span>' + stage + '</span></label>';
     }).join('');
 
     return '<div class="item-card">' +
       '<div class="item-top">' +
-        '<div>' +
-          '<span class="subject-tag">' + proj.subject + '</span>' +
-          '<h4>' + proj.title + '</h4>' +
-        '</div>' +
-        '<span class="badge-soft">' + pct + '% listo</span>' +
+        '<div><span class="subject-tag">' + proj.subject + '</span><h4>' + proj.title + '</h4></div>' +
+        '<span class="badge-soft">' + pct + '%</span>' +
       '</div>' +
       '<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
       '<div class="stages-checklist">' + stagesHtml + '</div>' +
-      '<div class="item-actions">' +
-        '<span>📅 Entrega: ' + proj.date + '</span>' +
-        '<button class="delete-btn" onclick="deleteProject(' + proj.id + ')">Eliminar</button>' +
-      '</div>' +
+      '<div class="item-actions"><span>📅 ' + proj.date + '</span><button class="delete-btn" onclick="deleteProject(' + proj.id + ')">Eliminar</button></div>' +
     '</div>';
   }).join('');
 }
@@ -505,9 +448,9 @@ function renderProjects() {
 window.toggleProjectStage = function(projId, stageIdx) {
   const proj = state.projects.find(p => p.id === projId);
   if (!proj) return;
-  const exists = proj.completedStages.indexOf(stageIdx);
-  if (exists > -1) {
-    proj.completedStages.splice(exists, 1);
+  const idx = proj.completedStages.indexOf(stageIdx);
+  if (idx > -1) {
+    proj.completedStages.splice(idx, 1);
     addPoints(-1);
     playSound('pop');
   } else {
@@ -526,72 +469,12 @@ window.deleteProject = function(id) {
   playSound('pop');
 };
 
-function renderExams() {
-  const list = document.getElementById('exams-list');
-  if (state.exams.length === 0) {
-    list.innerHTML = '<div class="item-card"><p class="small-note">📚 Sin exámenes registrados. Agrégalos con tiempo para preparar resúmenes sin estrés.</p></div>';
-    return;
-  }
-
-  list.innerHTML = state.exams.map(ex => {
-    return '<div class="item-card">' +
-      '<div class="item-top">' +
-        '<div>' +
-          '<span class="subject-tag">' + ex.subject + '</span>' +
-          '<h4>' + ex.topics + '</h4>' +
-        '</div>' +
-        '<span class="badge-soft">📅 ' + ex.date + '</span>' +
-      '</div>' +
-      '<p class="small-note" style="margin-top:6px;">💡 <strong>Plan Study Care:</strong> 5 días antes: lectura y resumen • 3 días antes: ejercicios • 1 día antes: repaso ligero y dormir bien.</p>' +
-      '<div class="item-actions">' +
-        '<span>🧠 Preparación anticipada activa</span>' +
-        '<button class="delete-btn" onclick="deleteExam(' + ex.id + ')">Eliminar</button>' +
-      '</div>' +
-    '</div>';
-  }).join('');
-}
-
-window.deleteExam = function(id) {
-  state.exams = state.exams.filter(e => e.id !== id);
-  saveState();
-  renderExams();
-  playSound('pop');
-};
-
-function renderSchedule() {
-  const container = document.getElementById('daily-timeline');
-  const isAfternoon = state.profile.shift === 'tarde';
-  const homeTime = state.profile.homeTime || '19:10';
-  const sleepTime = state.profile.sleepTime || '23:30';
-
-  const blocks = isAfternoon ? [
-    { time: '07:30 - 09:00', desc: '☀️ Despertar, desayuno y tiempo personal tranquilo' },
-    { time: '09:00 - 10:15', desc: '📖 Bloque Mañanero: Adelantar tareas largas o estudiar examen' },
-    { time: '10:15 - 11:30', desc: '🎧 Tiempo libre y descanso' },
-    { time: '11:30 - 13:15', desc: '🍱 Almuerzo, alistarse y traslado al colegio' },
-    { time: '13:30 - 18:50', desc: '🏫 COLEGIO (Anotar cada tarea apenas la den)' },
-    { time: homeTime + ' - 19:45', desc: '🍓 Llegada a casa, merienda y desconexión' },
-    { time: '19:45 - 20:35', desc: '🌷 Bloque Serum 1: La tarea más urgente o difícil' },
-    { time: '20:45 - 21:35', desc: '📚 Bloque Serum 2: Segunda prioridad o repaso' },
-    { time: '21:35 - 22:15', desc: '🍽️ Cena y descanso' },
-    { time: '22:15 - ' + sleepTime, desc: '☀️ Cierre escolar, mochila lista y Beauty Sleep 🌙' }
-  ] : [
-    { time: '06:30 - 07:30', desc: '☀️ Despertar, desayuno y alistarse' },
-    { time: '07:45 - 13:00', desc: '🏫 COLEGIO (Anotar cada tarea apenas la den)' },
-    { time: homeTime + ' - 15:30', desc: '🍱 Almuerzo y descanso obligatorio' },
-    { time: '15:30 - 16:30', desc: '🌷 Bloque Serum 1: Materia más difícil del día' },
-    { time: '16:45 - 17:45', desc: '📚 Bloque Serum 2: Tareas o avance de maquetas' },
-    { time: '17:45 - 20:00', desc: '🎧 Tiempo libre, hobbies y cena' },
-    { time: '20:30 - ' + sleepTime, desc: '☀️ Mochila lista para mañana y Beauty Sleep 🌙' }
-  ];
-
-  container.innerHTML = blocks.map(b => '<div class="timeline-row"><span class="timeline-time">' + b.time + '</span><span>' + b.desc + '</span></div>').join('');
-}
-
+/* ================= HÁBITOS Y PUNTOS ================= */
 function renderHabits() {
   const tbody = document.getElementById('habit-tbody');
+  const days =;
   tbody.innerHTML = DEFAULT_HABITS.map((habit, hIdx) => {
-    const cells = [0, 1, 2, 3, 4, 5, 6].map(dIdx => {
+    const cells = days.map(dIdx => {
       const key = hIdx + '-' + dIdx;
       const checkedAttr = state.habits[key] ? 'checked' : '';
       return '<td><input type="checkbox" class="habit-check" ' + checkedAttr + ' onchange="toggleHabit(\'' + key + '\')" /></td>';
